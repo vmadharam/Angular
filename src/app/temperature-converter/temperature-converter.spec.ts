@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TemperatureConverter } from './temperature-converter';
+import { TemperatureConverterComponent } from './temperature-converter';
 
 describe('TemperatureConverter', () => {
-  let component: TemperatureConverter;
-  let fixture: ComponentFixture<TemperatureConverter>;
+  let component: TemperatureConverterComponent;
+  let fixture: ComponentFixture<TemperatureConverterComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TemperatureConverter]
+      imports: [TemperatureConverterComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(TemperatureConverter);
+    fixture = TestBed.createComponent(TemperatureConverterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
