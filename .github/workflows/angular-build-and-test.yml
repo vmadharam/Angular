@@ -76,4 +76,4 @@ jobs:
 
       - name: Remove application container
         if: always()
-        run: docker rm --force angular-app-test
+        run: if (docker ps -aq --filter "name=^/angular-app-test$") { docker rm --force angular-app-test }
