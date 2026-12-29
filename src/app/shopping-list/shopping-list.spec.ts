@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
 
 import { ShoppingList } from './shopping-list';
 
@@ -8,7 +9,8 @@ describe('ShoppingList', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ShoppingList]
+      imports: [ShoppingList],
+      providers: [provideZonelessChangeDetection()]
     })
     .compileComponents();
 
