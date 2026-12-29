@@ -40,7 +40,7 @@ jobs:
 
       - name: Add Docker Desktop CLI to PATH
         run: |
-          $dockerPath = Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin'
+          $dockerPath = 'C:\Users\VenuM\AppData\Local\Programs\DockerDesktop\resources\bin'
           if (-not (Test-Path (Join-Path $dockerPath 'docker.exe'))) { throw "Docker CLI not found at $dockerPath" }
           Add-Content -Path $env:GITHUB_PATH -Value $dockerPath
           & (Join-Path $dockerPath 'docker.exe') info
@@ -70,7 +70,7 @@ jobs:
 
       - name: Add Docker Desktop CLI to PATH
         run: |
-          $dockerPath = Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin'
+          $dockerPath = 'C:\Users\VenuM\AppData\Local\Programs\DockerDesktop\resources\bin'
           if (-not (Test-Path (Join-Path $dockerPath 'docker.exe'))) { throw "Docker CLI not found at $dockerPath" }
           Add-Content -Path $env:GITHUB_PATH -Value $dockerPath
           & (Join-Path $dockerPath 'docker.exe') info
