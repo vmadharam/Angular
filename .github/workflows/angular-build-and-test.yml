@@ -2,7 +2,7 @@ name: angular-build-and-test
 on: workflow_dispatch
 jobs:
   build-and-test:
-    runs-on: ubuntu-slim
+    runs-on: self-hosted
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,7 +33,7 @@ jobs:
 
   build-docker-image:
     needs: build-and-test
-    runs-on: ubuntu-slim
+    runs-on: self-hosted
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
 
   test-live-application:
     needs: build-docker-image
-    runs-on: ubuntu-slim
+    runs-on: self-hosted
     steps:
       - name: Download Docker image
         uses: actions/download-artifact@v4
