@@ -78,6 +78,9 @@ jobs:
       - name: Load Docker image
         run: docker load --input angular-app.tar
 
+      - name: Remove previous application container
+        run: if (docker ps -aq --filter "name=^/angular-app-test$") { docker rm --force angular-app-test }
+
       - name: Run application container
         run: docker run --detach --name angular-app-test --publish 4000:4000 --env PORT=4000 angular-app:${{ github.sha }}
 
@@ -87,7 +90,3 @@ jobs:
       - name: Show container logs on failure
         if: failure()
         run: docker logs angular-app-test
-
-      - name: Remove application container
-        if: always()
-        run: if (docker ps -aq --filter "name=^/angular-app-test$") { docker rm --force angular-app-test }
