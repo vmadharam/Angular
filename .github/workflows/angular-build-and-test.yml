@@ -30,3 +30,50 @@ jobs:
 
       - name: Build application
         run: npm run build
+
+  build-docker-image:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build --tag angular-app:${{ github.sha }} .
+
+      - name: Save Docker image
+        run: docker save --output angular-app.tar angular-app:${{ github.sha }}
+
+      - name: Upload Docker image
+        uses: actions/upload-artifact@v4
+        with:
+          name: angular-app-image
+          path: angular-app.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  test-live-application:
+    needs: build-docker-image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Docker image
+        uses: actions/download-artifact@v4
+        with:
+          name: angular-app-image
+
+      - name: Load Docker image
+        run: docker load --input angular-app.tar
+
+      - name: Run application container
+        run: docker run --detach --name angular-app-test --publish 4000:4000 --env PORT=4000 angular-app:${{ github.sha }}
+
+      - name: Smoke test live application
+        run: curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 --retry-max-time 60 http://127.0.0.1:4000/ --output /dev/null
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs angular-app-test
+
+      - name: Remove application container
+        if: always()
+        run: docker rm --force angular-app-test || true
