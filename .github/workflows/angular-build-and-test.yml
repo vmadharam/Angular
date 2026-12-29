@@ -33,7 +33,7 @@ jobs:
 
   build-docker-image:
     needs: build-and-test
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
 
   test-live-application:
     needs: build-docker-image
-    runs-on: self-hosted
+    runs-on: [self-hosted, linux]
     steps:
       - name: Download Docker image
         uses: actions/download-artifact@v4
