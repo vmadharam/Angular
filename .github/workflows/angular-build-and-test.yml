@@ -33,7 +33,7 @@ jobs:
 
   build-docker-image:
     needs: build-and-test
-    runs-on: [self-hosted, linux]
+    runs-on: self-hosted
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
 
   test-live-application:
     needs: build-docker-image
-    runs-on: [self-hosted, linux]
+    runs-on: self-hosted
     steps:
       - name: Download Docker image
         uses: actions/download-artifact@v4
@@ -68,7 +68,7 @@ jobs:
         run: docker run --detach --name angular-app-test --publish 4000:4000 --env PORT=4000 angular-app:${{ github.sha }}
 
       - name: Smoke test live application
-        run: curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --retry-max-time 60 http://127.0.0.1:4000/ --output /dev/null
+        run: curl.exe --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --retry-max-time 60 http://127.0.0.1:4000/ --output NUL
 
       - name: Show container logs on failure
         if: failure()
@@ -76,4 +76,4 @@ jobs:
 
       - name: Remove application container
         if: always()
-        run: docker rm --force angular-app-test || true
+        run: docker rm --force angular-app-test
