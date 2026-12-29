@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
 
 import { TemperatureConverterComponent } from './temperature-converter';
 
@@ -8,7 +9,8 @@ describe('TemperatureConverter', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TemperatureConverterComponent]
+      imports: [TemperatureConverterComponent],
+      providers: [provideZonelessChangeDetection()]
     })
     .compileComponents();
 

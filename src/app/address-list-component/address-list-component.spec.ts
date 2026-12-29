@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
 
 import { AddressListComponent } from './address-list-component';
 
@@ -8,7 +9,8 @@ describe('AddressListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AddressListComponent]
+      imports: [AddressListComponent],
+      providers: [provideZonelessChangeDetection()]
     })
     .compileComponents();
 
