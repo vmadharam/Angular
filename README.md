@@ -1,59 +1,54 @@
-# Angular
+# Angular Learning Lab
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.5.
+A small Angular 20 application for learning core concepts by reading and changing working examples. The home page groups the examples into short lessons; the source and learning guides explain how each one fits together.
 
-## Development server
+## Start here
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+You need Node.js 20 or newer and npm. From the project root:
 
 ```bash
-ng generate component component-name
+npm ci
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open [http://localhost:4200](http://localhost:4200). The app uses JSONPlaceholder for its todo, comment, and photo examples, so those lists need an internet connection.
 
-```bash
-ng generate --help
+## Suggested learning path
+
+1. Follow [`docs/LEARNING-PATH.md`](docs/LEARNING-PATH.md) in order. Each lesson points to the relevant component and gives you a small exercise.
+2. Use [`docs/PROJECT-STRUCTURE.md`](docs/PROJECT-STRUCTURE.md) to learn where code belongs and how files are named.
+3. Practice basic TypeScript in [`learning/typescript/`](learning/typescript/README.md).
+
+## Useful commands
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Starts the local development server |
+| `npm test -- --no-watch` | Runs unit tests once |
+| `npm run build` | Creates the production and server-rendered build |
+| `npm run watch` | Rebuilds the development app when files change |
+
+## Project map
+
+```text
+src/
+  app/
+    features/       Standalone UI examples, grouped by feature
+    models/         Shared TypeScript interfaces
+    app.ts          Root component and parent-owned example data
+    app.html        Learning dashboard and lesson links
+    app.scss        Dashboard styles
+  main.ts           Browser entry point
+  main.server.ts    Server-rendering entry point
+  styles.scss       Global styles
+docs/               Angular learning path and project conventions
+learning/typescript/Small TypeScript exercises outside the Angular build
 ```
 
-## Building
+## Helpful references
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- [Angular documentation](https://angular.dev/overview)
+- [Angular tutorials](https://angular.dev/tutorials)
+- [Angular CLI reference](https://angular.dev/tools/cli)
+- [Angular component basics](https://angular.dev/essentials/components)
+- [Angular signals](https://angular.dev/essentials/signals)

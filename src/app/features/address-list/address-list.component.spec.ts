@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 
-import { AddressListComponent } from './address-list-component';
+import { AddressListComponent } from './address-list.component';
 
 describe('AddressListComponent', () => {
   let component: AddressListComponent;

@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms'
-import { CommonModule } from '@angular/common'
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-temperature-converter',
-  imports: [FormsModule,CommonModule],
-  templateUrl: './temperature-converter.html',
-  styleUrls: ['./temperature-converter.scss']
+  imports: [FormsModule, CommonModule],
+  templateUrl: './temperature-converter.component.html',
+  styleUrl: './temperature-converter.component.scss'
 })
 export class TemperatureConverterComponent {
   fahrenheit: number | null = null;
