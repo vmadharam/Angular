@@ -1,55 +1,65 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { UpperCasePipe, CommonModule } from '@angular/common';
+import { SlicePipe, UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { FirstComponent } from './first-component/first-component'
-import { ShoppingList } from './shopping-list/shopping-list'
-import { AddressListComponent } from './address-list-component/address-list-component';
-import { TemperatureConverterComponent } from './temperature-converter/temperature-converter';
+import { AddressListComponent } from './features/address-list/address-list.component';
+import { PhotoListComponent } from './features/photo-list/photo-list.component';
+import { ShoppingListComponent } from './features/shopping-list/shopping-list.component';
+import { TemperatureConverterComponent } from './features/temperature-converter/temperature-converter.component';
+import { Address } from './models/address';
+import { Comment, Todo } from './models/json-placeholder';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, UpperCasePipe,CommonModule, FormsModule, 
-    FirstComponent,ShoppingList,AddressListComponent,TemperatureConverterComponent],
+  imports: [
+    RouterOutlet,
+    SlicePipe,
+    UpperCasePipe,
+    FormsModule,
+    PhotoListComponent,
+    ShoppingListComponent,
+    AddressListComponent,
+    TemperatureConverterComponent
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-@Injectable({
-      providedIn: 'root'
-    })
-    
-export class App implements OnInit{
-
-  addresses = [
-    { street: "Third Avenue", city: "New York", zipCode: "10001" },
-    { street: "Constitution Avenue", city: "Washington", zipCode: "20001" }
+export class App implements OnInit {
+  addresses: Address[] = [
+    { street: 'Third Avenue', city: 'New York', zipCode: '10001' },
+    { street: 'Constitution Avenue', city: 'Washington', zipCode: '20001' }
   ];
-  shoppingItems = ["Bread", "Eggs", "Milk"];
+  shoppingItems = ['Bread', 'Eggs', 'Milk'];
   firstName = 'Venu';
-  lastName = signal('Madharam')
+  lastName = signal('Madharam');
 
-  public todos: any[] = []; // Array to store fetched data
-  public comments: any[] = []; // Array to store fetched data
-  private todosApiUrl = 'https://jsonplaceholder.typicode.com/todos'; // Example API URL
-  private commentsApiUrl = 'https://jsonplaceholder.typicode.com/comments'; // Example API URL
-  constructor(private http: HttpClient) { }
+  public todos = signal<Todo[]>([]);
+  public comments = signal<Comment[]>([]);
+  public todosError = signal<string | null>(null);
+  public commentsError = signal<string | null>(null);
+  private todosApiUrl = 'https://jsonplaceholder.typicode.com/todos';
+  private commentsApiUrl = 'https://jsonplaceholder.typicode.com/comments';
+  constructor(private http: HttpClient) {}
 
   protected readonly title = signal('Angular');
 
   ngOnInit(): void {
-        this.http.get<any[]>(this.todosApiUrl).subscribe(data => {
-          this.todos = data; // Assign fetched data to the posts array
-        });
-        this.http.get<any[]>(this.commentsApiUrl).subscribe(data => {
-          this.comments = data; // Assign fetched data to the posts array
-        });
-      }
+    this.http.get<Todo[]>(this.todosApiUrl).subscribe({
+      next: (data) => this.todos.set(data),
+      error: () =>
+        this.todosError.set('Could not load todos. Check your connection and try again.')
+    });
+    this.http.get<Comment[]>(this.commentsApiUrl).subscribe({
+      next: (data) => this.comments.set(data),
+      error: () =>
+        this.commentsError.set('Could not load comments. Check your connection and try again.')
+    });
+  }
 
   public myClickHandler() {
-      alert("Button Clicked");
-    }
+    alert('Button Clicked');
+  }
 
   count = signal(0);
 
@@ -61,5 +71,11 @@ export class App implements OnInit{
 
   decrement() {
     this.count.set(this.count() - 1);
+  }
+
+  updateLastName(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.lastName.set(event.target.value);
+    }
   }
 }

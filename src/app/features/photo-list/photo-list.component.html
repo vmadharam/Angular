@@ -1,0 +1,13 @@
+<p>The first five photos come from a typed HTTP request.</p>
+
+@if (loadError()) {
+  <p role="alert">{{ loadError() }}</p>
+} @else {
+  <ul>
+    @for (photo of photos() | slice:0:5; track photo.id) {
+      <li>{{ photo.id }} - {{ photo.url }}</li>
+    } @empty {
+      <li>Loading photos…</li>
+    }
+  </ul>
+}
