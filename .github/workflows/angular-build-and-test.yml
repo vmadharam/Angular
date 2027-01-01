@@ -1,21 +1,35 @@
+# Workflow names appear in the GitHub Actions tab and in run history.
 name: angular-build-and-test
+
+# This workflow runs only when someone starts it manually (Actions tab or gh CLI).
 on: workflow_dispatch
+
+# Jobs run independently unless connected by `needs`. Each job gets its own runner
+# and workspace, so files and local Docker images do not automatically carry over.
 jobs:
+  # Validate the Angular project before building its container image.
   build-and-test:
+    # Uses a machine-managed runner rather than a GitHub-hosted runner.
+    # This workflow expects that runner to have the required Windows/Docker setup.
     runs-on: self-hosted
     steps:
+      # Checks out the commit that triggered this workflow into the runner workspace.
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Installs the requested Node version and caches npm's download cache.
+      # The cache key is based on the project's npm lockfile.
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
 
+      # Installs exactly the dependency versions recorded in package-lock.json.
       - name: Install dependencies
         run: npm ci
 
+      # Installs stable Chrome. The step ID lets later steps reference its outputs.
       - name: Set up Chrome
         id: setup-chrome
         uses: browser-actions/setup-chrome@v1
@@ -23,21 +37,28 @@ jobs:
           chrome-version: stable
           install-dependencies: true
 
+      # Runs Angular's test script without watch mode, using headless Chrome.
+      # The expression reads the Chrome executable path output by the setup step.
       - name: Run unit tests
         run: npm run test -- --no-watch --no-progress --browsers=ChromeHeadless
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
 
+      # Runs the project's production build script. A failure prevents downstream jobs.
       - name: Build application
         run: npm run build
 
+  # Run only after `build-and-test` succeeds. This separate job needs Docker CLI access.
   build-docker-image:
     needs: build-and-test
     runs-on: self-hosted
     steps:
+      # Jobs have separate workspaces, so check out the source again for `docker build`.
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # This runner-specific path adds Docker Desktop's CLI to PATH for later steps.
+      # GITHUB_PATH affects subsequent steps; `docker info` also checks daemon access.
       - name: Add Docker Desktop CLI to PATH
         run: |
           $dockerPath = 'C:\Users\VenuM\AppData\Local\Programs\DockerDesktop\resources\bin'
@@ -45,12 +66,15 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $dockerPath
           & (Join-Path $dockerPath 'docker.exe') info
 
+      # github.sha is the commit SHA for this run, making the image tag commit-specific.
       - name: Build Docker image
         run: docker build --tag angular-app:${{ github.sha }} .
 
+      # Save the image as a tar archive so another job can retrieve it.
       - name: Save Docker image
         run: docker save --output angular-app.tar angular-app:${{ github.sha }}
 
+      # Artifacts transfer files between jobs, which may run on different machines.
       - name: Upload Docker image
         uses: actions/upload-artifact@v4
         with:
@@ -59,15 +83,18 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # Start the image from the previous job and check that its HTTP endpoint responds.
   test-live-application:
     needs: build-docker-image
     runs-on: self-hosted
     steps:
+      # Downloads the artifact into this job's workspace (the archive is not shared directly).
       - name: Download Docker image
         uses: actions/download-artifact@v4
         with:
           name: angular-app-image
 
+      # Configure Docker on this runner too; each job starts in a fresh environment.
       - name: Add Docker Desktop CLI to PATH
         run: |
           $dockerPath = 'C:\Users\VenuM\AppData\Local\Programs\DockerDesktop\resources\bin'
@@ -75,18 +102,23 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $dockerPath
           & (Join-Path $dockerPath 'docker.exe') info
 
+      # Imports the downloaded archive into this runner's local Docker image store.
       - name: Load Docker image
         run: docker load --input angular-app.tar
 
+      # Remove a leftover container with this fixed name so a prior run cannot block startup.
       - name: Remove previous application container
         run: if (docker ps -aq --filter "name=^/angular-app-test$") { docker rm --force angular-app-test }
 
+      # Run in the background, expose container port 4000 on the host, and set PORT for the app.
       - name: Run application container
         run: docker run --detach --name angular-app-test --publish 4000:4000 --env PORT=4000 angular-app:${{ github.sha }}
 
+      # Poll the local endpoint for up to about a minute. --fail returns an error for HTTP errors.
       - name: Smoke test live application
         run: curl.exe --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --retry-max-time 60 http://127.0.0.1:4000/ --output NUL
 
+      # A failure() condition runs this diagnostic step after an earlier step fails.
       - name: Show container logs on failure
         if: failure()
         run: docker logs angular-app-test
